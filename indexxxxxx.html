@@ -1,0 +1,2367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Petualangan di Negeri Peluang - Game Edukasi Matematika</title>
+    <style>
+        /* ==========================================================================
+           1. RESET & VARIABEL TEMA FANTASI KARTUN 2D
+           ========================================================================== */
+        :root {
+            --bg-dark: #131126;
+            --panel-bg: rgba(25, 22, 54, 0.94);
+            --panel-border: #635994;
+            --gold: #ffd166;
+            --gold-dark: #d99b26;
+            --emerald: #06d6a0;
+            --emerald-dark: #049670;
+            --crimson: #ef476f;
+            --crimson-dark: #b8294b;
+            --sky: #118ab2;
+            --purple-magic: #9b5de5;
+            --text-light: #f8f9fa;
+            --text-muted: #cbd5e1;
+            --font-main: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --shadow-glow: 0 8px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: radial-gradient(circle at top, #241e4e 0%, #0f0d1e 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           2. CONTAINER UTAMA & LAYAR (START, GAME, END)
+           ========================================================================== */
+        #app-wrapper {
+            width: 100%;
+            max-width: 1020px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            gap: 10px;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            flex: 1;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================================================
+           3. TOMBOL BERGAYA GAME FANTASI
+           ========================================================================== */
+        .btn {
+            border: none;
+            border-radius: 14px;
+            padding: 12px 22px;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #fff;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.4);
+            position: relative;
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: none !important;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-gold {
+            background: linear-gradient(180deg, #ffdf80 0%, #f4a261 100%);
+            color: #2b1d04;
+            text-shadow: none;
+            box-shadow: 0 5px 0 #b86b28, 0 8px 20px rgba(244, 162, 97, 0.35);
+        }
+        .btn-gold:hover:not(:disabled) { filter: brightness(1.06); }
+
+        .btn-emerald {
+            background: linear-gradient(180deg, #2ceaa3 0%, #06d6a0 100%);
+            color: #052e22;
+            text-shadow: none;
+            box-shadow: 0 5px 0 #048a66, 0 8px 20px rgba(6, 214, 160, 0.3);
+        }
+        .btn-emerald:hover:not(:disabled) { filter: brightness(1.06); }
+
+        .btn-purple {
+            background: linear-gradient(180deg, #b57edc 0%, #8338ec 100%);
+            box-shadow: 0 5px 0 #561ca8, 0 8px 20px rgba(131, 56, 236, 0.35);
+        }
+        .btn-purple:hover:not(:disabled) { filter: brightness(1.08); }
+
+        .btn-crimson {
+            background: linear-gradient(180deg, #ff7096 0%, #ef476f 100%);
+            box-shadow: 0 4px 0 #a32040;
+        }
+
+        .btn-slate {
+            background: linear-gradient(180deg, #4a4e69 0%, #2b2d42 100%);
+            box-shadow: 0 4px 0 #181926;
+            border: 1px solid #6c7293;
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            border-radius: 10px;
+        }
+
+        /* ==========================================================================
+           4. HALAMAN AWAL (START SCREEN)
+           ========================================================================== */
+        #start-screen {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .hero-card {
+            background: var(--panel-bg);
+            border: 3px solid var(--gold);
+            border-radius: 26px;
+            padding: 32px 24px;
+            max-width: 720px;
+            width: 100%;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.65), inset 0 0 30px rgba(255, 209, 102, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge-edu {
+            display: inline-block;
+            background: rgba(155, 93, 229, 0.25);
+            border: 1px solid var(--purple-magic);
+            color: #e0c3fc;
+            padding: 6px 16px;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .game-title {
+            font-size: clamp(1.8rem, 4.5vw, 3rem);
+            font-weight: 900;
+            line-height: 1.15;
+            background: linear-gradient(180deg, #fff3b0 0%, #ffd166 55%, #f77f00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
+            margin-bottom: 12px;
+        }
+
+        .game-subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.6;
+            max-width: 580px;
+            margin: 0 auto 22px auto;
+        }
+
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            margin-bottom: 26px;
+            text-align: left;
+        }
+
+        .guide-item {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 14px;
+        }
+
+        .guide-item h4 {
+            color: var(--gold);
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .guide-item p {
+            font-size: 0.82rem;
+            color: #d1d5db;
+            line-height: 1.45;
+        }
+
+        .formula-banner {
+            background: rgba(6, 214, 160, 0.12);
+            border: 1px dashed var(--emerald);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 24px;
+            font-size: 0.92rem;
+            color: #a7f3d0;
+        }
+
+        /* ==========================================================================
+           5. HUD & PETA PROGRES LEVEL
+           ========================================================================== */
+        .hud-bar {
+            background: var(--panel-bg);
+            border: 2px solid var(--panel-border);
+            border-radius: 18px;
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .hud-stats {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-pill {
+            background: rgba(15, 13, 30, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 800;
+            font-size: 0.92rem;
+        }
+
+        .hearts-container {
+            display: flex;
+            gap: 3px;
+            font-size: 1.1rem;
+        }
+
+        .heart-lost {
+            filter: grayscale(1) opacity(0.35);
+            transform: scale(0.85);
+            transition: all 0.3s;
+        }
+
+        .hud-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Peta Progres 5 Level */
+        .map-progress {
+            background: rgba(20, 18, 44, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            overflow-x: auto;
+        }
+
+        .map-node {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            white-space: nowrap;
+            background: rgba(255, 255, 255, 0.05);
+            color: #94a3b8;
+            border: 1px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .map-node.active {
+            background: rgba(255, 209, 102, 0.18);
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 0 12px rgba(255, 209, 102, 0.25);
+        }
+
+        .map-node.completed {
+            background: rgba(6, 214, 160, 0.18);
+            border-color: var(--emerald);
+            color: var(--emerald);
+        }
+
+        .map-line {
+            flex: 1;
+            min-width: 12px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* ==========================================================================
+           6. ARENA CANVAS & KONTROL SENTUH D-PAD
+           ========================================================================== */
+        .arena-wrapper {
+            position: relative;
+            width: 100%;
+            height: 360px;
+            border-radius: 22px;
+            overflow: hidden;
+            border: 3px solid #524885;
+            box-shadow: var(--shadow-glow);
+            background: #1a1836;
+        }
+
+        @media (max-width: 640px) {
+            .arena-wrapper {
+                height: 300px;
+            }
+        }
+
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Banner Misi di Atas Canvas */
+        .quest-banner {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            background: rgba(18, 15, 38, 0.86);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 209, 102, 0.45);
+            border-radius: 14px;
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .quest-info h3 {
+            font-size: 0.98rem;
+            color: var(--gold);
+            margin-bottom: 2px;
+        }
+
+        .quest-info p {
+            font-size: 0.82rem;
+            color: #e2e8f0;
+        }
+
+        /* Kontrol Sentuh & Tombol Interaksi di Bawah Canvas */
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--panel-bg);
+            border: 2px solid var(--panel-border);
+            border-radius: 18px;
+            padding: 10px 16px;
+        }
+
+        .dpad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 46px);
+            grid-template-rows: repeat(2, 42px);
+            gap: 5px;
+        }
+
+        .dpad-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.15rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .dpad-btn:active, .dpad-btn.pressed {
+            background: var(--gold);
+            color: #1a1400;
+            transform: scale(0.95);
+        }
+
+        .control-hint-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            flex: 1;
+        }
+
+        /* ==========================================================================
+           7. MODAL TANTANGAN MATEMATIKA & ALAT INTERAKTIF (DADU / KOIN / BOLA)
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 8, 22, 0.82);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal-card {
+            background: linear-gradient(180deg, #231f47 0%, #171430 100%);
+            border: 3px solid var(--gold);
+            border-radius: 24px;
+            max-width: 680px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 22px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+            position: relative;
+        }
+
+        .modal-card.shake {
+            animation: shakeAnim 0.45s ease;
+        }
+
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+            margin-bottom: 14px;
+        }
+
+        .modal-badge {
+            background: var(--purple-magic);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        /* Widget Interaktif (Bola, Dadu Virtual, Koin Virtual, Boss HP) */
+        .interactive-stage {
+            background: rgba(11, 10, 26, 0.7);
+            border: 2px dashed rgba(255, 209, 102, 0.4);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .balls-showcase {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .ball-item {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            box-shadow: inset -6px -6px 12px rgba(0,0,0,0.4), 0 4px 10px rgba(0,0,0,0.4);
+            border: 2px solid rgba(255,255,255,0.4);
+            transition: transform 0.2s;
+        }
+        .ball-item:hover { transform: scale(1.12); }
+
+        /* Dadu Virtual */
+        .dice-box {
+            width: 76px;
+            height: 76px;
+            margin: 8px auto;
+            background: linear-gradient(145deg, #ffffff, #e2e8f0);
+            border-radius: 16px;
+            box-shadow: 0 8px 0 #94a3b8, 0 12px 24px rgba(0,0,0,0.5);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 10px;
+            gap: 4px;
+            transition: transform 0.4s ease;
+        }
+
+        .dice-box.rolling {
+            animation: diceSpin 0.5s infinite linear;
+        }
+
+        @keyframes diceSpin {
+            0% { transform: rotate(0deg) scale(1.1); }
+            50% { transform: rotate(180deg) scale(0.95); }
+            100% { transform: rotate(360deg) scale(1.1); }
+        }
+
+        .pip {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #1e293b;
+            margin: auto;
+            opacity: 0;
+        }
+        .pip.red { background: #dc2626; }
+        .pip.show { opacity: 1; }
+
+        /* Koin Virtual */
+        .coin-disc {
+            width: 80px;
+            height: 80px;
+            margin: 8px auto;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff3b0, #ffd166 55%, #d99b26 100%);
+            border: 4px solid #b86b28;
+            box-shadow: 0 6px 0 #8f5019, 0 10px 20px rgba(0,0,0,0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #4a2c00;
+            font-weight: 900;
+            font-size: 0.85rem;
+        }
+
+        .coin-disc.flipping {
+            animation: coinFlip 0.45s infinite linear;
+        }
+
+        @keyframes coinFlip {
+            0% { transform: rotateY(0deg) translateY(0); }
+            50% { transform: rotateY(180deg) translateY(-18px); }
+            100% { transform: rotateY(360deg) translateY(0); }
+        }
+
+        /* Boss HP Bar */
+        .boss-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .hp-track {
+            flex: 1;
+            height: 16px;
+            background: #2b192e;
+            border-radius: 99px;
+            border: 2px solid #ff7096;
+            overflow: hidden;
+        }
+        .hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ef476f, #ff9f1c);
+            transition: width 0.4s ease;
+        }
+
+        /* Soal & Pilihan Jawaban */
+        .question-text {
+            font-size: 1.05rem;
+            line-height: 1.55;
+            color: #fff;
+            font-weight: 600;
+            margin-bottom: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 14px;
+            border-radius: 14px;
+            border-left: 4px solid var(--gold);
+        }
+
+        .hint-box {
+            display: none;
+            background: rgba(17, 138, 178, 0.22);
+            border: 1px solid #38bdf8;
+            color: #bae6fd;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            margin-bottom: 14px;
+        }
+        .hint-box.visible { display: block; animation: fadeIn 0.25s ease; }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        @media (min-width: 560px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            border-radius: 14px;
+            padding: 12px 14px;
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.15s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255, 209, 102, 0.16);
+            border-color: var(--gold);
+            transform: translateY(-2px);
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .option-btn.correct {
+            background: rgba(6, 214, 160, 0.28) !important;
+            border-color: var(--emerald) !important;
+            color: #ecfdf5;
+        }
+        .option-btn.correct .option-letter {
+            background: var(--emerald);
+            color: #052e22;
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 71, 111, 0.28) !important;
+            border-color: var(--crimson) !important;
+        }
+        .option-btn.wrong .option-letter {
+            background: var(--crimson);
+            color: #fff;
+        }
+
+        /* Kotak Pembahasan Rumus P(A) = n(A) / n(S) */
+        .feedback-panel {
+            display: none;
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-panel.visible { display: block; }
+
+        .feedback-panel.success {
+            background: rgba(6, 214, 160, 0.15);
+            border: 2px solid var(--emerald);
+        }
+
+        .feedback-panel.error {
+            background: rgba(239, 71, 111, 0.15);
+            border: 2px solid var(--crimson);
+        }
+
+        .feedback-status {
+            font-size: 1.2rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .formula-box {
+            background: rgba(15, 13, 30, 0.85);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .formula-highlight {
+            display: inline-block;
+            background: rgba(255, 209, 102, 0.18);
+            color: var(--gold);
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+        }
+
+        /* ==========================================================================
+           8. HALAMAN KEMENANGAN & GAME OVER
+           ========================================================================== */
+        #end-screen {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .crystal-art {
+            font-size: 4.5rem;
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: floatCrystal 2.5s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(6, 214, 160, 0.75));
+        }
+
+        @keyframes floatCrystal {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-12px) scale(1.06); }
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .summary-box {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            padding: 12px 8px;
+        }
+
+        .summary-box span {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .summary-box strong {
+            font-size: 1.35rem;
+            color: var(--gold);
+        }
+
+        /* Toast Notifikasi Pengganti alert() */
+        #toast-msg {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #1e1b4b;
+            border: 2px solid var(--gold);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            z-index: 200;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        #toast-msg.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-wrapper">
+    <!-- ======================================================================
+         LAYAR 1: HALAMAN AWAL
+         ====================================================================== -->
+    <section id="start-screen" class="screen active">
+        <div class="hero-card">
+            <div class="badge-edu">✨ Game Edukasi Matematika SMP/SMA • Materi Peluang</div>
+            <h1 class="game-title">PETUALANGAN DI NEGERI PELUANG</h1>
+            <p class="game-subtitle">
+                Kristal Keberuntungan telah dicuri oleh <strong>Raja Probabilitas</strong>! Jelajahi 5 wilayah ajaib, pecahkan teka-teki ruang sampel, lempar dadu dan koin keberuntungan, serta taklukkan sang Raja untuk memulihkan kedamaian Negeri Peluang!
+            </p>
+
+            <div class="formula-banner">
+                <strong>📐 Bekal Petualang (Rumus Utama Peluang):</strong><br>
+                <code>P(A) = n(A) / n(S)</code> &nbsp;|&nbsp;
+                <small><em>n(A) = banyak kejadian diharapkan, n(S) = banyak seluruh ruang sampel</em></small>
+            </div>
+
+            <div class="guide-grid">
+                <div class="guide-item">
+                    <h4>🕹️ Cara Bergerak</h4>
+                    <p>Gunakan tombol <strong>Panah / WASD</strong> di laptop atau tombol <strong>D-Pad sentuh</strong> di layar HP untuk mendekati objek misi.</p>
+                </div>
+                <div class="guide-item">
+                    <h4>🗺️ 5 Wilayah Tantangan</h4>
+                    <p>Hutan Ruang Sampel, Gua Dadu Ajaib, Sungai Koin, Kastil Peluang, dan Boss Battle Raja Probabilitas.</p>
+                </div>
+                <div class="guide-item">
+                    <h4>❤️ Nyawa & Petunjuk</h4>
+                    <p>Kamu memiliki <strong>3 Nyawa</strong>. Gunakan tombol <strong>Petunjuk (Hint)</strong> jika kesulitan menghitung peluang!</p>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;">
+                <button id="btn-start-game" class="btn btn-gold" style="font-size: 1.15rem; padding: 15px 34px;">
+                    ⚔️ Mulai Petualangan
+                </button>
+                <button id="btn-toggle-music-start" class="btn btn-slate">
+                    🎵 Musik: Nyala
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         LAYAR 2: HALAMAN PERMAINAN UTAMA
+         ====================================================================== -->
+    <section id="game-screen" class="screen">
+        <!-- HUD Atas -->
+        <header class="hud-bar">
+            <div class="hud-stats">
+                <div class="stat-pill" title="Nyawa Petualang">
+                    <span>Nyawa:</span>
+                    <div id="hud-hearts" class="hearts-container">
+                        <span>❤️</span><span>❤️</span><span>❤️</span>
+                    </div>
+                </div>
+                <div class="stat-pill" title="Skor Pengetahuan">
+                    <span>⭐ Skor:</span>
+                    <span id="hud-score" style="color: var(--emerald);">0</span>
+                </div>
+                <div class="stat-pill" title="Koin Keberuntungan">
+                    <span>🪙 Koin:</span>
+                    <span id="hud-coins" style="color: var(--gold);">0</span>
+                </div>
+            </div>
+
+            <div class="hud-actions">
+                <button id="btn-music" class="btn btn-slate btn-sm" title="Nyalakan/Matikan Musik">🎵 Musik</button>
+                <button id="btn-restart" class="btn btn-purple btn-sm" title="Ulangi dari Level 1">🔄 Ulangi</button>
+                <button id="btn-exit" class="btn btn-crimson btn-sm" title="Kembali ke Halaman Awal">🚪 Keluar</button>
+            </div>
+        </header>
+
+        <!-- Peta Progres 5 Level -->
+        <nav class="map-progress" aria-label="Peta Progres Level">
+            <div class="map-node active" id="node-1">🌲 Lv.1 Hutan</div>
+            <div class="map-line"></div>
+            <div class="map-node" id="node-2">🎲 Lv.2 Gua Dadu</div>
+            <div class="map-line"></div>
+            <div class="map-node" id="node-3">🪙 Lv.3 Sungai Koin</div>
+            <div class="map-line"></div>
+            <div class="map-node" id="node-4">🏰 Lv.4 Kastil</div>
+            <div class="map-line"></div>
+            <div class="map-node" id="node-5">👑 Lv.5 Boss Raja</div>
+        </nav>
+
+        <!-- Arena Petualangan 2D Canvas -->
+        <div class="arena-wrapper">
+            <canvas id="game-canvas"></canvas>
+
+            <!-- Banner Misi Aktif -->
+            <div class="quest-banner">
+                <div class="quest-info">
+                    <h3 id="level-title">Level 1: Hutan Ruang Sampel</h3>
+                    <p id="level-objective">Gerakkan petualang menuju Peti Bola Ajaib di kanan untuk membuka tantangan!</p>
+                </div>
+                <button id="btn-interact-now" class="btn btn-gold btn-sm">
+                    🔍 Buka Tantangan
+                </button>
+            </div>
+        </div>
+
+        <!-- Bar Kontrol Sentuh (Mobile) & Aksi Cepat -->
+        <div class="controls-bar">
+            <div class="dpad-grid" aria-label="Kontrol Arah Sentuh">
+                <div></div>
+                <button class="dpad-btn" data-dir="up" aria-label="Atas">▲</button>
+                <div></div>
+                <button class="dpad-btn" data-dir="left" aria-label="Kiri">◀</button>
+                <button class="dpad-btn" data-dir="down" aria-label="Bawah">▼</button>
+                <button class="dpad-btn" data-dir="right" aria-label="Kanan">▶</button>
+            </div>
+
+            <div class="control-hint-text">
+                <strong>Tips:</strong> Dekati objek bercahaya di peta atau tekan tombol <strong>Buka Tantangan</strong> untuk menjawab soal peluang!
+            </div>
+
+            <button id="btn-action-pad" class="btn btn-emerald" style="padding: 14px 18px;">
+                ✨ Aksi / Soal
+            </button>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         LAYAR 3: HALAMAN KEMENANGAN / GAME OVER
+         ====================================================================== -->
+    <section id="end-screen" class="screen">
+        <div class="hero-card">
+            <div id="end-icon" class="crystal-art">💎</div>
+            <div id="end-badge" class="badge-edu">Misi Selesai!</div>
+            <h1 id="end-title" class="game-title">KRISTAL KEBERUNTUNGAN DITEMUKAN!</h1>
+            <p id="end-message" class="game-subtitle">
+                Hebat! Kamu telah mengalahkan Raja Probabilitas dan menguasai konsep ruang sampel, peluang teoretis, serta peluang empiris!
+            </p>
+
+            <div class="summary-stats">
+                <div class="summary-box">
+                    <span>Skor Akhir</span>
+                    <strong id="final-score">0</strong>
+                </div>
+                <div class="summary-box">
+                    <span>Koin Terkumpul</span>
+                    <strong id="final-coins">0</strong>
+                </div>
+                <div class="summary-box">
+                    <span>Predikat Petualang</span>
+                    <strong id="final-rank" style="color: var(--emerald);">Master</strong>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;">
+                <button id="btn-play-again" class="btn btn-gold" style="font-size: 1.05rem;">
+                    🔄 Main Lagi
+                </button>
+                <button id="btn-end-exit" class="btn btn-slate" style="font-size: 1.05rem;">
+                    🏠 Keluar ke Menu
+                </button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ==========================================================================
+     MODAL TANTANGAN MATEMATIKA PELUANG
+     ========================================================================== -->
+<div id="quiz-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div id="modal-card" class="modal-card">
+        <div class="modal-header">
+            <div>
+                <span id="modal-level-badge" class="modal-badge">Level 1 • Soal 1/1</span>
+                <h2 id="modal-title" style="font-size: 1.15rem; margin-top: 6px; color: var(--gold);">Teka-Teki Peti Bola</h2>
+            </div>
+            <button id="btn-hint" class="btn btn-slate btn-sm">💡 Petunjuk</button>
+        </div>
+
+        <!-- Area Visual & Eksperimen Interaktif (Bola / Dadu / Koin / Boss HP) -->
+        <div id="interactive-stage" class="interactive-stage"></div>
+
+        <!-- Kotak Petunjuk (Hint) -->
+        <div id="hint-box" class="hint-box"></div>
+
+        <!-- Teks Pertanyaan -->
+        <div id="question-text" class="question-text"></div>
+
+        <!-- Pilihan Jawaban A, B, C, D -->
+        <div id="options-grid" class="options-grid"></div>
+
+        <!-- Panel Feedback & Pembahasan Rumus P(A) = n(A) / n(S) -->
+        <div id="feedback-panel" class="feedback-panel">
+            <div id="feedback-status" class="feedback-status"></div>
+            <div id="correct-answer-display" style="font-weight: 700; margin-bottom: 6px;"></div>
+
+            <div class="formula-box">
+                <div class="formula-highlight">Rumus Peluang: P(A) = n(A) / n(S)</div>
+                <div style="font-size: 0.78rem; color: #94a3b8; margin-bottom: 6px;">
+                    Keterangan: P(A) = peluang kejadian A, n(A) = banyaknya hasil yang diharapkan, n(S) = banyaknya seluruh ruang sampel.
+                </div>
+                <div id="explanation-text" style="color: #f1f5f9;"></div>
+            </div>
+
+            <div style="text-align: right; margin-top: 12px;">
+                <button id="btn-next-step" class="btn btn-emerald">
+                    Lanjutkan Petualangan ➡️
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notifikasi Toast -->
+<div id="toast-msg"></div>
+
+<script>
+/**
+ * ============================================================================
+ * GAME EDUKASI MATEMATIKA: "PETUALANGAN DI NEGERI PELUANG"
+ * Single-File Offline HTML5 Canvas + Web Audio Synthesizer + Interactive Quiz
+ * ============================================================================
+ */
+
+/* ----------------------------------------------------------------------------
+   1. AUDIO ENGINE (WEB AUDIO API - OFFLINE CHIPTUNE MUSIC & SFX)
+   ---------------------------------------------------------------------------- */
+class SoundEngine {
+    constructor() {
+        this.ctx = null;
+        this.musicEnabled = true;
+        this.isPlayingBgm = false;
+        this.bgmInterval = null;
+        this.noteIndex = 0;
+        // Melodi petualangan ceria dalam tangga nada C Mayor / A Minor pentatonik
+        this.melody = [
+            523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46,
+            523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 587.33
+        ];
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+                this.ctx = new AudioCtx();
+            }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    playTone(freq, type = 'triangle', duration = 0.18, volume = 0.12, delay = 0) {
+        if (!this.musicEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+    }
+
+    startBgm() {
+        if (this.isPlayingBgm || !this.musicEnabled) return;
+        this.init();
+        this.isPlayingBgm = true;
+        this.bgmInterval = setInterval(() => {
+            if (!this.musicEnabled) return;
+            const freq = this.melody[this.noteIndex % this.melody.length];
+            this.playTone(freq, 'triangle', 0.24, 0.045);
+            if (this.noteIndex % 4 === 0) {
+                this.playTone(freq / 2, 'sine', 0.35, 0.05);
+            }
+            this.noteIndex++;
+        }, 320);
+    }
+
+    stopBgm() {
+        this.isPlayingBgm = false;
+        if (this.bgmInterval) {
+            clearInterval(this.bgmInterval);
+            this.bgmInterval = null;
+        }
+    }
+
+    toggleMusic() {
+        this.musicEnabled = !this.musicEnabled;
+        if (this.musicEnabled) {
+            this.startBgm();
+        } else {
+            this.stopBgm();
+        }
+        return this.musicEnabled;
+    }
+
+    sfxCorrect() {
+        this.playTone(523.25, 'sine', 0.12, 0.16, 0);
+        this.playTone(659.25, 'sine', 0.12, 0.16, 0.1);
+        this.playTone(783.99, 'sine', 0.15, 0.18, 0.2);
+        this.playTone(1046.50, 'triangle', 0.3, 0.2, 0.3);
+    }
+
+    sfxWrong() {
+        this.playTone(240, 'sawtooth', 0.2, 0.14, 0);
+        this.playTone(185, 'sawtooth', 0.3, 0.14, 0.16);
+    }
+
+    sfxRoll() {
+        for (let i = 0; i < 5; i++) {
+            this.playTone(300 + Math.random() * 400, 'square', 0.06, 0.08, i * 0.07);
+        }
+    }
+
+    sfxVictory() {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+        notes.forEach((n, idx) => {
+            this.playTone(n, 'triangle', 0.22, 0.18, idx * 0.14);
+        });
+    }
+}
+
+const sound = new SoundEngine();
+
+/* ----------------------------------------------------------------------------
+   2. BANK DATA LEVEL & SOAL MATERI PELUANG (SMP/SMA)
+   ---------------------------------------------------------------------------- */
+const LEVELS_DATA = [
+    {
+        id: 1,
+        name: "Level 1: Hutan Ruang Sampel",
+        shortName: "Lv.1 Hutan",
+        objective: "Gerakkan petualang ke Peti Bola Ajaib di kanan untuk menentukan ruang sampel!",
+        targetName: "Peti 6 Bola Warna",
+        theme: "forest",
+        requiredCorrect: 1,
+        questions: [
+            {
+                title: "Teka-Teki Peti 6 Bola Berwarna",
+                widgetType: "balls",
+                prompt: "Di dalam peti hutan terdapat 6 bola berbeda warna: Merah (M), Biru (B), Hijau (H), Kuning (K), Ungu (U), dan Oranye (O). Jika diambil 1 bola secara acak, manakah himpunan ruang sampel S dan nilai n(S) yang tepat, serta berapa peluang terambilnya bola Biru?",
+                hint: "Ruang sampel S adalah himpunan semua hasil yang mungkin terjadi. Hitung seluruh bola di dalam peti untuk n(S), dan banyak bola Biru untuk n(A).",
+                options: [
+                    "S = {M, B, H, K, U, O}, n(S) = 6, P(Biru) = 1/6",
+                    "S = {Biru}, n(S) = 1, P(Biru) = 1/6",
+                    "S = {M, B, H, K, U}, n(S) = 5, P(Biru) = 1/5",
+                    "S = {M, B, H, K, U, O}, n(S) = 6, P(Biru) = 2/6"
+                ],
+                correctIndex: 0,
+                explanation: "Semua kemungkinan hasil pengambilan 1 bola adalah S = {Merah, Biru, Hijau, Kuning, Ungu, Oranye} sehingga banyak titik sampel n(S) = 6. Karena bola Biru ada 1 buah, maka n(A) = 1. Jadi, P(Biru) = n(A) / n(S) = 1/6."
+            }
+        ]
+    },
+    {
+        id: 2,
+        name: "Level 2: Gua Dadu Ajaib",
+        shortName: "Lv.2 Gua Dadu",
+        objective: "Dekati Altar Dadu Ajaib untuk melempar dadu virtual dan membuka gerbang gua!",
+        targetName: "Altar Dadu Ajaib",
+        theme: "cave",
+        requiredCorrect: 1,
+        questions: [
+            {
+                title: "Gerbang Dadu Kristal",
+                widgetType: "dice",
+                requireExperiment: true,
+                prompt: "Coba lempar Dadu Ajaib bersisi 6 di atas terlebih dahulu! Secara teoretis, pada pelemparan sebuah dadu bermata 1 sampai 6 sebanyak satu kali, berapakah peluang munculnya mata dadu bilangan genap?",
+                hint: "Ruang sampel dadu bermata 6 adalah S = {1, 2, 3, 4, 5, 6} sehingga n(S) = 6. Sebutkan anggota bilangan genap pada dadu tersebut!",
+                options: [
+                    "1/6",
+                    "2/6 atau 1/3",
+                    "3/6 atau 1/2",
+                    "4/6 atau 2/3"
+                ],
+                correctIndex: 2,
+                explanation: "Ruang sampel S = {1, 2, 3, 4, 5, 6} → n(S) = 6. Kejadian A = muncul mata dadu genap = {2, 4, 6} → n(A) = 3. Maka peluangnya P(A) = n(A) / n(S) = 3/6 = 1/2."
+            }
+        ]
+    },
+    {
+        id: 3,
+        name: "Level 3: Sungai Koin Keberuntungan",
+        shortName: "Lv.3 Sungai Koin",
+        objective: "Menuju Jembatan Sungai Koin untuk menguji peluang teoretis dan empiris koin!",
+        targetName: "Koin Emas Sungai",
+        theme: "river",
+        requiredCorrect: 2,
+        questions: [
+            {
+                title: "Peluang Teoretis Koin Keberuntungan",
+                widgetType: "coin",
+                requireExperiment: true,
+                prompt: "Lempar Koin Keberuntungan di atas! Jika sebuah koin logam memiliki 2 sisi yaitu Angka (A) dan Gambar (G), berapakah peluang teoretis munculnya sisi Gambar pada sekali lemparan?",
+                hint: "Sebuah koin hanya memiliki 2 sisi: Angka dan Gambar. Jadi n(S) = 2 dan sisi Gambar berjumlah 1.",
+                options: [
+                    "1/4",
+                    "1/2",
+                    "2/2 atau 1",
+                    "1/3"
+                ],
+                correctIndex: 1,
+                explanation: "Ruang sampel pelemparan 1 koin adalah S = {Angka, Gambar} → n(S) = 2. Kejadian muncul sisi Gambar A = {Gambar} → n(A) = 1. Sehingga P(Gambar) = n(A) / n(S) = 1/2."
+            },
+            {
+                title: "Peluang Empiris Penyeberangan Sungai",
+                widgetType: "coin",
+                prompt: "Penjaga sungai melempar koin keberuntungan sebanyak 20 kali. Ternyata sisi Angka muncul sebanyak 12 kali dan sisi Gambar muncul 8 kali. Berapakah peluang empiris munculnya sisi Angka dari percobaan tersebut?",
+                hint: "Peluang empiris dihitung dari hasil percobaan nyata: frekuensi kejadian muncul dibagi total seluruh percobaan.",
+                options: [
+                    "8/20 atau 2/5",
+                    "1/2",
+                    "12/20 atau 3/5",
+                    "12/8 atau 3/2"
+                ],
+                correctIndex: 2,
+                explanation: "Banyak seluruh percobaan n(S) = 20 kali. Frekuensi muncul sisi Angka n(A) = 12 kali. Maka peluang empiris P(Angka) = n(A) / n(S) = 12/20 = 3/5 (atau 0,6)."
+            }
+        ]
+    },
+    {
+        id: 4,
+        name: "Level 4: Kastil Peluang",
+        shortName: "Lv.4 Kastil",
+        objective: "Hadapi Gerbang Kastil Peluang! Jawab minimal 4 dari 5 soal dengan benar untuk masuk!",
+        targetName: "Gerbang Kastil Peluang",
+        theme: "castle",
+        requiredCorrect: 4,
+        questions: [
+            {
+                title: "Ujian Gerbang Kastil (1/5) – Kantong Kelereng",
+                widgetType: "castle",
+                prompt: "Di dalam kotak penjaga kastil terdapat 5 kelereng merah, 3 kelereng biru, dan 2 kelereng hijau. Jika diambil 1 kelereng secara acak, berapakah peluang terambilnya kelereng berwarna biru?",
+                hint: "Jumlahkan semua kelereng terlebih dahulu untuk mendapatkan nilai n(S)!",
+                options: [
+                    "3/7",
+                    "3/10",
+                    "5/10 atau 1/2",
+                    "2/10 atau 1/5"
+                ],
+                correctIndex: 1,
+                explanation: "Total seluruh kelereng n(S) = 5 + 3 + 2 = 10. Banyak kelereng biru n(A) = 3. Jadi peluang terambil kelereng biru adalah P(A) = n(A) / n(S) = 3/10."
+            },
+            {
+                title: "Ujian Gerbang Kastil (2/5) – Dua Koin Bersamaan",
+                widgetType: "castle",
+                prompt: "Dua buah koin logam dilempar secara bersamaan satu kali. Berapakah peluang munculnya kedua sisi koin berupa Gambar (G, G)?",
+                hint: "Tuliskan semua pasangan yang mungkin dari 2 koin: (A,A), (A,G), (G,A), dan (G,G).",
+                options: [
+                    "1/2",
+                    "1/3",
+                    "1/4",
+                    "3/4"
+                ],
+                correctIndex: 2,
+                explanation: "Ruang sampel 2 koin S = {(A,A), (A,G), (G,A), (G,G)} → n(S) = 4. Kejadian muncul keduanya Gambar A = {(G,G)} → n(A) = 1. Maka P(A) = n(A) / n(S) = 1/4."
+            },
+            {
+                title: "Ujian Gerbang Kastil (3/5) – Roda Putar Angka",
+                widgetType: "castle",
+                prompt: "Sebuah roda putar memiliki 8 bagian bernomor 1 sampai 8. Jika jarum diputar sekali, berapakah peluang jarum berhenti pada bilangan prima?",
+                hint: "Ingat! Bilangan prima antara 1 sampai 8 adalah 2, 3, 5, dan 7 (angka 1 bukan bilangan prima).",
+                options: [
+                    "3/8",
+                    "4/8 atau 1/2",
+                    "5/8",
+                    "2/8 atau 1/4"
+                ],
+                correctIndex: 1,
+                explanation: "Ruang sampel S = {1, 2, 3, 4, 5, 6, 7, 8} → n(S) = 8. Bilangan prima pada roda adalah A = {2, 3, 5, 7} → n(A) = 4. Jadi P(A) = n(A) / n(S) = 4/8 = 1/2."
+            },
+            {
+                title: "Ujian Gerbang Kastil (4/5) – Komplemen Peluang Hujan",
+                widgetType: "castle",
+                prompt: "Peramal cuaca Negeri Peluang menyatakan bahwa peluang turun hujan di sekitar kastil hari ini adalah 0,35. Berapakah peluang hari ini TIDAK turun hujan?",
+                hint: "Jumlah peluang suatu kejadian dan komplemennya selalu 1: P(tidak hujan) = 1 - P(hujan).",
+                options: [
+                    "0,35",
+                    "0,55",
+                    "0,65",
+                    "0,75"
+                ],
+                correctIndex: 2,
+                explanation: "Dalam ruang sampel kepastian bernilai 1. Jika P(hujan) = 0,35, maka P(tidak hujan) = 1 - 0,35 = 0,65 (atau 65/100)."
+            },
+            {
+                title: "Ujian Gerbang Kastil (5/5) – Kartu Bernomor",
+                widgetType: "castle",
+                prompt: "Terdapat 10 kartu bernomor 1 sampai 10 di atas meja. Jika diambil 1 kartu secara acak, berapakah peluang terambilnya kartu bernomor kelipatan 3?",
+                hint: "Cari bilangan antara 1 sampai 10 yang habis dibagi 3.",
+                options: [
+                    "2/10 atau 1/5",
+                    "3/10",
+                    "4/10 atau 2/5",
+                    "5/10 atau 1/2"
+                ],
+                correctIndex: 1,
+                explanation: "Ruang sampel S = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10} → n(S) = 10. Kelipatan 3 adalah A = {3, 6, 9} → n(A) = 3. Jadi P(A) = n(A) / n(S) = 3/10."
+            }
+        ]
+    },
+    {
+        id: 5,
+        name: "Level 5: Boss Battle – Raja Probabilitas",
+        shortName: "Lv.5 Boss Raja",
+        objective: "Tantang Raja Probabilitas di singgasananya! Jawab SEMUA 3 soal dengan benar untuk menang!",
+        targetName: "Raja Probabilitas",
+        theme: "boss",
+        requiredCorrect: 3,
+        questions: [
+            {
+                title: "Serangan 1 Raja Probabilitas – Dua Dadu",
+                widgetType: "boss",
+                prompt: "Raja Probabilitas melemparkan DUA buah dadu bersisi 6 secara bersamaan! Berapakah peluang munculnya kedua mata dadu berjumlah 7?",
+                hint: "Total ruang sampel 2 dadu adalah 6 × 6 = 36. Pasangan yang berjumlah 7 adalah (1,6), (2,5), (3,4), (4,3), (5,2), dan (6,1).",
+                options: [
+                    "5/36",
+                    "6/36 atau 1/6",
+                    "7/36",
+                    "1/12"
+                ],
+                correctIndex: 1,
+                explanation: "Banyak ruang sampel 2 dadu n(S) = 6 × 6 = 36. Kejadian jumlah mata dadu 7 adalah A = {(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)} → n(A) = 6. Maka P(A) = n(A) / n(S) = 6/36 = 1/6."
+            },
+            {
+                title: "Serangan 2 Raja Probabilitas – Undian Kelas",
+                widgetType: "boss",
+                prompt: "Di sebuah kelas petualang terdapat 18 siswa laki-laki dan 12 siswa perempuan. Akan dipilih 1 ketua regu secara acak. Berapakah peluang terpilihnya siswa perempuan?",
+                hint: "Total siswa di kelas adalah n(S) = 18 + 12.",
+                options: [
+                    "12/18 atau 2/3",
+                    "18/30 atau 3/5",
+                    "12/30 atau 2/5",
+                    "1/30"
+                ],
+                correctIndex: 2,
+                explanation: "Total seluruh siswa n(S) = 18 + 12 = 30. Banyak siswa perempuan n(A) = 12. Sehingga peluang terpilihnya siswa perempuan adalah P(A) = n(A) / n(S) = 12/30 = 2/5."
+            },
+            {
+                title: "Serangan Pamungkas Raja – Frekuensi Harapan",
+                widgetType: "boss",
+                prompt: "Jurus terakhir Raja Probabilitas! Sebuah dadu bersisi 6 dilempar sebanyak 60 kali. Berapakah frekuensi harapan munculnya mata dadu faktor dari 6?",
+                hint: "Faktor dari 6 pada dadu adalah {1, 2, 3, 6} sehingga P(A) = 4/6. Kalikan P(A) dengan banyak percobaan (60)!",
+                options: [
+                    "20 kali",
+                    "30 kali",
+                    "40 kali",
+                    "50 kali"
+                ],
+                correctIndex: 2,
+                explanation: "Ruang sampel S = {1, 2, 3, 4, 5, 6} → n(S) = 6. Faktor dari 6 adalah A = {1, 2, 3, 6} → n(A) = 4. Peluang P(A) = 4/6 = 2/3. Frekuensi harapan = P(A) × banyak percobaan = (2/3) × 60 = 40 kali."
+            }
+        ]
+    }
+];
+
+/* ----------------------------------------------------------------------------
+   3. STATE UTAMA PERMAINAN
+   ---------------------------------------------------------------------------- */
+const state = {
+    screen: 'start',
+    levelIndex: 0,
+    lives: 3,
+    score: 0,
+    coins: 0,
+    // State Kuis dalam Level
+    qIndex: 0,
+    levelCorrectCount: 0,
+    experimentDone: false,
+    diceValue: 1,
+    coinSide: 'ANGKA',
+    coinFlipsCount: 0,
+    // State Karakter & Canvas 2D
+    player: {
+        x: 90,
+        y: 210,
+        radius: 22,
+        speed: 4.2,
+        vx: 0,
+        vy: 0,
+        facing: 1,
+        bobPhase: 0
+    },
+    target: {
+        x: 680,
+        y: 205,
+        radius: 36
+    },
+    keys: { up: false, down: false, left: false, right: false },
+    particles: [],
+    modalOpen: false,
+    animFrameId: null
+};
+
+/* ----------------------------------------------------------------------------
+   4. REFERENSI ELEMEN DOM
+   ---------------------------------------------------------------------------- */
+const els = {
+    screens: {
+        start: document.getElementById('start-screen'),
+        game: document.getElementById('game-screen'),
+        end: document.getElementById('end-screen')
+    },
+    hudHearts: document.getElementById('hud-hearts'),
+    hudScore: document.getElementById('hud-score'),
+    hudCoins: document.getElementById('hud-coins'),
+    levelTitle: document.getElementById('level-title'),
+    levelObjective: document.getElementById('level-objective'),
+    canvas: document.getElementById('game-canvas'),
+    quizModal: document.getElementById('quiz-modal'),
+    modalCard: document.getElementById('modal-card'),
+    modalLevelBadge: document.getElementById('modal-level-badge'),
+    modalTitle: document.getElementById('modal-title'),
+    interactiveStage: document.getElementById('interactive-stage'),
+    hintBox: document.getElementById('hint-box'),
+    questionText: document.getElementById('question-text'),
+    optionsGrid: document.getElementById('options-grid'),
+    feedbackPanel: document.getElementById('feedback-panel'),
+    feedbackStatus: document.getElementById('feedback-status'),
+    correctAnswerDisplay: document.getElementById('correct-answer-display'),
+    explanationText: document.getElementById('explanation-text'),
+    btnNextStep: document.getElementById('btn-next-step'),
+    toast: document.getElementById('toast-msg')
+};
+
+const ctx = els.canvas.getContext('2d');
+
+/* ----------------------------------------------------------------------------
+   5. FUNGSI UTILITAS UI & NAVIGASI LAYAR
+   ---------------------------------------------------------------------------- */
+function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(els.toast._timer);
+    els.toast._timer = setTimeout(() => {
+        els.toast.classList.remove('show');
+    }, 2600);
+}
+
+function switchScreen(screenName) {
+    state.screen = screenName;
+    Object.keys(els.screens).forEach(key => {
+        els.screens[key].classList.toggle('active', key === screenName);
+    });
+    if (screenName === 'game') {
+        resizeCanvas();
+        if (!state.animFrameId) {
+            gameLoop();
+        }
+    }
+}
+
+function updateHUD() {
+    // Render 3 hati nyawa
+    let heartsHtml = '';
+    for (let i = 1; i <= 3; i++) {
+        heartsHtml += `<span class="${i > state.lives ? 'heart-lost' : ''}">❤️</span>`;
+    }
+    els.hudHearts.innerHTML = heartsHtml;
+    els.hudScore.textContent = state.score;
+    els.hudCoins.textContent = state.coins;
+
+    // Update Peta Progres Level
+    for (let i = 1; i <= 5; i++) {
+        const node = document.getElementById(`node-${i}`);
+        node.classList.remove('active', 'completed');
+        if (i - 1 < state.levelIndex) {
+            node.classList.add('completed');
+        } else if (i - 1 === state.levelIndex) {
+            node.classList.add('active');
+        }
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   6. LOGIKA MEMULAI, LEVEL, DAN PERGERAKAN ARENA 2D
+   ---------------------------------------------------------------------------- */
+function startNewGame() {
+    sound.init();
+    sound.startBgm();
+    state.levelIndex = 0;
+    state.lives = 3;
+    state.score = 0;
+    state.coins = 0;
+    state.particles = [];
+    loadLevel(0);
+    switchScreen('game');
+    showToast("Selamat datang di Negeri Peluang! Dekati objek bercahaya.");
+}
+
+function loadLevel(idx) {
+    state.levelIndex = idx;
+    state.qIndex = 0;
+    state.levelCorrectCount = 0;
+    state.experimentDone = false;
+
+    const lvl = LEVELS_DATA[idx];
+    els.levelTitle.textContent = lvl.name;
+    els.levelObjective.textContent = lvl.objective;
+
+    // Posisi awal pemain di kiri, objek target di kanan
+    const w = els.canvas.width || 800;
+    const h = els.canvas.height || 340;
+    state.player.x = Math.max(60, w * 0.13);
+    state.player.y = h * 0.66;
+    state.target.x = w * 0.82;
+    state.target.y = h * 0.64;
+
+    updateHUD();
+}
+
+function resizeCanvas() {
+    const rect = els.canvas.parentElement.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+        const prevW = els.canvas.width || rect.width;
+        const prevH = els.canvas.height || rect.height;
+        els.canvas.width = rect.width;
+        els.canvas.height = rect.height;
+
+        // Skala ulang posisi agar tetap proporsional
+        state.player.x = (state.player.x / prevW) * rect.width;
+        state.player.y = (state.player.y / prevH) * rect.height;
+        state.target.x = rect.width * 0.82;
+        state.target.y = rect.height * 0.64;
+    }
+}
+
+window.addEventListener('resize', resizeCanvas);
+
+function spawnConfetti(x, y, count = 35) {
+    const colors = ['#ffd166', '#06d6a0', '#ef476f', '#38bdf8', '#c084fc'];
+    for (let i = 0; i < count; i++) {
+        state.particles.push({
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 9,
+            vy: (Math.random() - 0.8) * 9,
+            size: 5 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1.0
+        });
+    }
+}
+
+function updatePhysics() {
+    // Update partikel animasi
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.25;
+        p.life -= 0.022;
+        if (p.life <= 0) state.particles.splice(i, 1);
+    }
+
+    if (state.modalOpen || state.screen !== 'game') return;
+
+    let dx = 0;
+    let dy = 0;
+    if (state.keys.left) dx -= 1;
+    if (state.keys.right) dx += 1;
+    if (state.keys.up) dy -= 1;
+    if (state.keys.down) dy += 1;
+
+    if (dx !== 0 || dy !== 0) {
+        const len = Math.hypot(dx, dy);
+        dx /= len;
+        dy /= len;
+        state.player.x += dx * state.player.speed;
+        state.player.y += dy * state.player.speed;
+        if (dx !== 0) state.player.facing = dx > 0 ? 1 : -1;
+        state.player.bobPhase += 0.22;
+    } else {
+        state.player.bobPhase += 0.05;
+    }
+
+    // Batas area jalan arena
+    const w = els.canvas.width;
+    const h = els.canvas.height;
+    const minY = h * 0.44;
+    const maxY = h - 32;
+    state.player.x = Math.max(32, Math.min(w - 32, state.player.x));
+    state.player.y = Math.max(minY, Math.min(maxY, state.player.y));
+
+    // Cek jarak dengan objek misi di level
+    const dist = Math.hypot(state.player.x - state.target.x, state.player.y - state.target.y);
+    if (dist < state.player.radius + state.target.radius + 8) {
+        // Mundurkan sedikit agar tidak langsung memicu berulang saat modal ditutup
+        state.player.x -= 24;
+        openLevelChallenge();
+    }
+}
+
+/* ----------------------------------------------------------------------------
+   7. RENDERING VISUAL KARTUN 2D FANTASI PADA CANVAS
+   ---------------------------------------------------------------------------- */
+function drawScene() {
+    const w = els.canvas.width;
+    const h = els.canvas.height;
+    const lvl = LEVELS_DATA[state.levelIndex];
+    const time = Date.now() * 0.003;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Latar Belakang Sesuai Tema Level
+    if (lvl.theme === 'forest') {
+        // Hutan Ruang Sampel
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#134e4a');
+        sky.addColorStop(0.55, '#065f46');
+        sky.addColorStop(1, '#14532d');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Pepohonan siluet kartun
+        for (let i = 0; i < 7; i++) {
+            const tx = (w / 6) * i + 20;
+            ctx.fillStyle = 'rgba(6, 78, 59, 0.65)';
+            ctx.beginPath();
+            ctx.arc(tx, h * 0.35, 55, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        // Tanah rumput
+        ctx.fillStyle = '#166534';
+        ctx.fillRect(0, h * 0.48, w, h * 0.52);
+    } else if (lvl.theme === 'cave') {
+        // Gua Dadu Ajaib
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#1e1b4b');
+        bg.addColorStop(0.6, '#312e81');
+        bg.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Kristal ungu & biru di dinding gua
+        const crystalColors = ['#38bdf8', '#c084fc', '#818cf8'];
+        for (let i = 0; i < 8; i++) {
+            const cx = 50 + i * (w / 7.5);
+            ctx.fillStyle = crystalColors[i % 3];
+            ctx.beginPath();
+            ctx.moveTo(cx, h * 0.46);
+            ctx.lineTo(cx + 12, h * 0.30);
+            ctx.lineTo(cx + 24, h * 0.46);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.fillStyle = '#272459';
+        ctx.fillRect(0, h * 0.48, w, h * 0.52);
+    } else if (lvl.theme === 'river') {
+        // Sungai Koin Keberuntungan
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#0c4a6e');
+        bg.addColorStop(0.5, '#0284c7');
+        bg.addColorStop(1, '#0369a1');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Tepian sungai & air berkilau
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(0, h * 0.45, w, 24);
+        ctx.fillStyle = '#0ea5e9';
+        ctx.fillRect(0, h * 0.52, w, h * 0.48);
+
+        // Gelombang air
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 6; i++) {
+            const wx = ((i * 160 + time * 40) % (w + 100)) - 50;
+            const wy = h * 0.62 + (i % 3) * 28;
+            ctx.beginPath();
+            ctx.moveTo(wx, wy);
+            ctx.quadraticCurveTo(wx + 25, wy - 6, wx + 50, wy);
+            ctx.stroke();
+        }
+    } else if (lvl.theme === 'castle') {
+        // Kastil Peluang
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#3b0764');
+        bg.addColorStop(0.55, '#581c87');
+        bg.addColorStop(1, '#1f2937');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Menara kastil
+        ctx.fillStyle = '#374151';
+        ctx.fillRect(w * 0.66, h * 0.18, 170, h * 0.35);
+        ctx.fillStyle = '#4b5563';
+        ctx.fillRect(0, h * 0.48, w, h * 0.52);
+    } else {
+        // Boss Battle – Singgasana Raja Probabilitas
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#450a0a');
+        bg.addColorStop(0.55, '#7f1d1d');
+        bg.addColorStop(1, '#1c1917');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Karpet merah kerajaan
+        ctx.fillStyle = '#991b1b';
+        ctx.fillRect(0, h * 0.54, w, h * 0.28);
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(0, h * 0.54, w, h * 0.28);
+    }
+
+    // 2. Jalur Langkah Petualang (Titik-titik panduan)
+    ctx.fillStyle = 'rgba(255, 209, 102, 0.3)';
+    for (let sx = state.player.x + 45; sx < state.target.x - 40; sx += 36) {
+        ctx.beginPath();
+        ctx.arc(sx, state.target.y + 8, 4, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // 3. Gambar Objek Interaktif Target di Kanan
+    drawTargetEntity(state.target.x, state.target.y, lvl.theme, time);
+
+    // 4. Gambar Karakter Petualang Kartun
+    drawHeroCharacter(state.player.x, state.player.y);
+
+    // 5. Gambar Partikel Konfeti
+    state.particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+    });
+    ctx.globalAlpha = 1;
+}
+
+function drawTargetEntity(x, y, theme, time) {
+    const floatY = Math.sin(time * 2) * 5;
+
+    // Lingkaran aura bercahaya di bawah objek
+    ctx.fillStyle = 'rgba(255, 209, 102, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 26, 42 + Math.sin(time * 3) * 4, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(x, y + floatY);
+
+    if (theme === 'forest') {
+        // Peti Harta Karun
+        ctx.fillStyle = '#92400e';
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-28, -20, 56, 42, 8);
+        ctx.fill();
+        ctx.stroke();
+        // Kunci emas
+        ctx.fillStyle = '#ffd166';
+        ctx.fillRect(-6, -4, 12, 14);
+    } else if (theme === 'cave') {
+        // Dadu Raksasa Bercahaya
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-26, -26, 52, 52, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ef476f';
+        [[-12, -12], [0, 0], [12, 12]].forEach(([px, py]) => {
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    } else if (theme === 'river') {
+        // Koin Emas Raksasa
+        ctx.fillStyle = '#ffd166';
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#78350f';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Rp', 0, 1);
+    } else if (theme === 'castle') {
+        // Gerbang Kastil Megah
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 30, Math.PI, 0);
+        ctx.lineTo(30, 26);
+        ctx.lineTo(-30, 26);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    } else {
+        // Boss Monster Lucu: Raja Probabilitas Bermahkota
+        ctx.fillStyle = '#9333ea';
+        ctx.beginPath();
+        ctx.arc(0, 2, 32, 0, Math.PI * 2);
+        ctx.fill();
+        // Tanduk & Mahkota
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.moveTo(-18, -24);
+        ctx.lineTo(-10, -42);
+        ctx.lineTo(0, -28);
+        ctx.lineTo(10, -42);
+        ctx.lineTo(18, -24);
+        ctx.closePath();
+        ctx.fill();
+        // Mata kartun ekspresif
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(-11, -3, 8, 0, Math.PI * 2);
+        ctx.arc(11, -3, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.arc(-10, -3, 4, 0, Math.PI * 2);
+        ctx.arc(10, -3, 4, 0, Math.PI * 2);
+        ctx.fill();
+        // Mulut senyum jahil
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 10, 12, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+    }
+
+    ctx.restore();
+
+    // Label Tanda Seru di atas objek
+    ctx.fillStyle = '#ffd166';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('❗ SENTUH AKU', x, y - 42 + floatY);
+}
+
+function drawHeroCharacter(x, y) {
+    const bounce = Math.abs(Math.sin(state.player.bobPhase)) * 5;
+
+    // Bayangan di tanah
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 22, 18, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(x, y - bounce);
+    ctx.scale(state.player.facing, 1);
+
+    // Jubah petualang merah
+    ctx.fillStyle = '#ef476f';
+    ctx.beginPath();
+    ctx.moveTo(-6, -4);
+    ctx.lineTo(-22, 16);
+    ctx.lineTo(-4, 16);
+    ctx.closePath();
+    ctx.fill();
+
+    // Badan baju biru
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.roundRect(-12, -4, 24, 22, 8);
+    ctx.fill();
+
+    // Kepala
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath();
+    ctx.arc(0, -14, 14, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Topi petualang hijau
+    ctx.fillStyle = '#10b981';
+    ctx.beginPath();
+    ctx.arc(0, -18, 14, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(-18, -19, 36, 4);
+
+    // Mata
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(5, -13, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function gameLoop() {
+    updatePhysics();
+    if (state.screen === 'game') {
+        drawScene();
+    }
+    state.animFrameId = requestAnimationFrame(gameLoop);
+}
+
+/* ----------------------------------------------------------------------------
+   8. SISTEM MODAL SOAL, ALAT EKSPERIMEN INTERAKTIF & PEMBAHASAN
+   ---------------------------------------------------------------------------- */
+function openLevelChallenge() {
+    state.modalOpen = true;
+    // Reset tombol arah agar karakter berhenti
+    state.keys = { up: false, down: false, left: false, right: false };
+
+    const lvl = LEVELS_DATA[state.levelIndex];
+    const q = lvl.questions[state.qIndex];
+
+    els.modalLevelBadge.textContent = `${lvl.name} • Soal ${state.qIndex + 1}/${lvl.questions.length}`;
+    els.modalTitle.textContent = q.title;
+    els.questionText.textContent = q.prompt;
+
+    // Reset Hint & Feedback
+    els.hintBox.classList.remove('visible');
+    els.hintBox.textContent = `💡 Petunjuk: ${q.hint}`;
+    els.feedbackPanel.classList.remove('visible', 'success', 'error');
+
+    // Render Widget Interaktif sesuai tipe soal
+    renderInteractiveWidget(q);
+
+    // Render Pilihan Jawaban A, B, C, D
+    const letters = ['A', 'B', 'C', 'D'];
+    els.optionsGrid.innerHTML = '';
+    q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `
+            <span class="option-letter">${letters[idx]}</span>
+            <span>${optText}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswerSelection(idx, btn));
+        els.optionsGrid.appendChild(btn);
+    });
+
+    els.quizModal.classList.add('open');
+}
+
+function renderInteractiveWidget(q) {
+    const stage = els.interactiveStage;
+
+    if (q.widgetType === 'balls') {
+        const balls = [
+            { name: 'Merah', bg: '#ef4444' },
+            { name: 'Biru', bg: '#3b82f6' },
+            { name: 'Hijau', bg: '#10b981' },
+            { name: 'Kuning', bg: '#eab308' },
+            { name: 'Ungu', bg: '#a855f7' },
+            { name: 'Oranye', bg: '#f97316' }
+        ];
+        stage.innerHTML = `
+            <div style="font-size: 0.85rem; color: var(--gold); font-weight: 700;">
+                🧰 Isi Peti Hutan (Total 6 Bola Berwarna):
+            </div>
+            <div class="balls-showcase">
+                ${balls.map(b => `<div class="ball-item" style="background:${b.bg};">${b.name}</div>`).join('')}
+            </div>
+        `;
+    } else if (q.widgetType === 'dice') {
+        stage.innerHTML = `
+            <div style="font-size: 0.85rem; color: var(--gold); font-weight: 700; margin-bottom: 4px;">
+                🎲 Dadu Ajaib 6 Sisi (Klik tombol untuk mencoba melempar!)
+            </div>
+            <div id="virtual-dice" class="dice-box">
+                ${Array(9).fill('<div class="pip"></div>').join('')}
+            </div>
+            <div id="dice-result-label" style="font-size: 0.85rem; margin: 6px 0; color: #cbd5e1;">
+                Hasil lemparan: <strong>Mata Dadu ${state.diceValue}</strong>
+            </div>
+            <button id="btn-roll-dice" class="btn btn-purple btn-sm">🎲 Lempar Dadu Virtual</button>
+        `;
+        updateDiceFaces(state.diceValue);
+        document.getElementById('btn-roll-dice').addEventListener('click', rollVirtualDice);
+    } else if (q.widgetType === 'coin') {
+        stage.innerHTML = `
+            <div style="font-size: 0.85rem; color: var(--gold); font-weight: 700; margin-bottom: 4px;">
+                🪙 Koin Keberuntungan (Sisi Angka & Gambar)
+            </div>
+            <div id="virtual-coin" class="coin-disc">
+                <span>${state.coinSide === 'ANGKA' ? '100' : '🦅'}</span>
+                <small style="font-size:0.65rem;">${state.coinSide}</small>
+            </div>
+            <div id="coin-result-label" style="font-size: 0.85rem; margin: 6px 0; color: #cbd5e1;">
+                Sisi muncul: <strong>${state.coinSide}</strong> (Lemparan: ${state.coinFlipsCount}x)
+            </div>
+            <button id="btn-flip-coin" class="btn btn-gold btn-sm">🪙 Lempar Koin Virtual</button>
+        `;
+        document.getElementById('btn-flip-coin').addEventListener('click', flipVirtualCoin);
+    } else if (q.widgetType === 'castle') {
+        stage.innerHTML = `
+            <div style="font-size: 0.9rem; color: var(--gold); font-weight: 800;">
+                🏰 Gerbang Kastil Peluang • Syarat Lulus: Minimal 4 Benar dari 5 Soal
+            </div>
+            <div style="font-size: 0.85rem; color: var(--emerald); margin-top: 4px;">
+                Skor Benar Saat Ini di Kastil: <strong>${state.levelCorrectCount} / 5</strong>
+            </div>
+        `;
+    } else if (q.widgetType === 'boss') {
+        const remainingBossHp = Math.max(0, 3 - state.levelCorrectCount);
+        const hpPercent = (remainingBossHp / 3) * 100;
+        stage.innerHTML = `
+            <div class="boss-status">
+                <span style="font-weight: 800; color: #ff7096;">👑 Raja Probabilitas</span>
+                <div class="hp-track">
+                    <div class="hp-fill" style="width: ${hpPercent}%;"></div>
+                </div>
+                <span style="font-weight: 800; font-size: 0.85rem;">HP: ${remainingBossHp}/3</span>
+            </div>
+            <div style="font-size: 0.82rem; color: #cbd5e1;">
+                Jawab soal peluang dengan tepat untuk melancarkan serangan cahaya ke Raja!
+            </div>
+        `;
+    }
+}
+
+function updateDiceFaces(val) {
+    const dice = document.getElementById('virtual-dice');
+    if (!dice) return;
+    const pips = dice.querySelectorAll('.pip');
+    pips.forEach(p => p.classList.remove('show', 'red'));
+
+    // Pola indeks grid 3x3 (0..8) untuk mata dadu 1..6
+    const patterns = {
+        1: [4],
+        2: [2, 6],
+        3: [2, 4, 6],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+    };
+    (patterns[val] || [4]).forEach(i => {
+        pips[i].classList.add('show');
+        if (val === 1 || val === 4) pips[i].classList.add('red');
+    });
+}
+
+function rollVirtualDice() {
+    const dice = document.getElementById('virtual-dice');
+    const label = document.getElementById('dice-result-label');
+    if (!dice || dice.classList.contains('rolling')) return;
+
+    sound.sfxRoll();
+    dice.classList.add('rolling');
+    setTimeout(() => {
+        dice.classList.remove('rolling');
+        const result = Math.floor(Math.random() * 6) + 1;
+        state.diceValue = result;
+        state.experimentDone = true;
+        updateDiceFaces(result);
+        const jenis = result % 2 === 0 ? 'Genap' : 'Ganjil';
+        if (label) {
+            label.innerHTML = `Hasil lemparan: <strong>Mata Dadu ${result} (${jenis})</strong> ✨`;
+        }
+    }, 520);
+}
+
+function flipVirtualCoin() {
+    const coin = document.getElementById('virtual-coin');
+    const label = document.getElementById('coin-result-label');
+    if (!coin || coin.classList.contains('flipping')) return;
+
+    sound.sfxRoll();
+    coin.classList.add('flipping');
+    setTimeout(() => {
+        coin.classList.remove('flipping');
+        const side = Math.random() < 0.5 ? 'ANGKA' : 'GAMBAR';
+        state.coinSide = side;
+        state.coinFlipsCount++;
+        state.experimentDone = true;
+        coin.innerHTML = `
+            <span>${side === 'ANGKA' ? '100' : '🦅'}</span>
+            <small style="font-size:0.65rem;">${side}</small>
+        `;
+        if (label) {
+            label.innerHTML = `Sisi muncul: <strong>${side}</strong> (Total lemparan: ${state.coinFlipsCount}x) ✨`;
+        }
+    }, 480);
+}
+
+function handleAnswerSelection(selectedIndex, clickedBtn) {
+    const lvl = LEVELS_DATA[state.levelIndex];
+    const q = lvl.questions[state.qIndex];
+
+    // Ingatkan siswa untuk melempar dadu/koin virtual dulu jika belum dicoba
+    if (q.requireExperiment && !state.experimentDone) {
+        showToast("Coba klik tombol Lempar Dadu/Koin Virtual dulu sebelum menjawab!");
+        return;
+    }
+
+    // Nonaktifkan semua tombol pilihan setelah menjawab
+    const allBtns = els.optionsGrid.querySelectorAll('.option-btn');
+    allBtns.forEach(b => b.disabled = true);
+
+    const isCorrect = selectedIndex === q.correctIndex;
+    const letters = ['A', 'B', 'C', 'D'];
+
+    // Tandai jawaban benar dan salah
+    allBtns[q.correctIndex].classList.add('correct');
+    if (!isCorrect) {
+        clickedBtn.classList.add('wrong');
+    }
+
+    // Tampilkan Panel Pembahasan Rumus P(A) = n(A) / n(S)
+    els.feedbackPanel.classList.remove('success', 'error');
+    els.feedbackPanel.classList.add('visible', isCorrect ? 'success' : 'error');
+
+    if (isCorrect) {
+        sound.sfxCorrect();
+        state.score += 100;
+        state.coins += 25;
+        state.levelCorrectCount++;
+        spawnConfetti(state.target.x, state.target.y, 45);
+
+        els.feedbackStatus.innerHTML = `🎉 <span style="color: var(--emerald);">Benar! (+100 Skor, +25 Koin)</span>`;
+    } else {
+        sound.sfxWrong();
+        state.lives = Math.max(0, state.lives - 1);
+        els.modalCard.classList.remove('shake');
+        void els.modalCard.offsetWidth; // trigger reflow animasi
+        els.modalCard.classList.add('shake');
+
+        els.feedbackStatus.innerHTML = `💥 <span style="color: var(--crimson);">Coba Lagi! (-1 Nyawa)</span>`;
+    }
+
+    els.correctAnswerDisplay.innerHTML = `Jawaban yang benar: <span style="color: var(--gold);">${letters[q.correctIndex]}. ${q.options[q.correctIndex]}</span>`;
+    els.explanationText.textContent = q.explanation;
+
+    updateHUD();
+
+    // Update HP bar boss langsung jika di level 5
+    if (q.widgetType === 'boss' && isCorrect) {
+        renderInteractiveWidget(q);
+    }
+
+    // Tentukan teks tombol lanjut
+    if (state.lives <= 0) {
+        els.btnNextStep.textContent = "Lihat Hasil Petualangan ➡️";
+    } else if (state.qIndex + 1 < lvl.questions.length) {
+        els.btnNextStep.textContent = "Soal Berikutnya ➡️";
+    } else {
+        els.btnNextStep.textContent = "Lanjutkan Perjalanan ➡️";
+    }
+}
+
+function proceedAfterQuestion() {
+    // 1. Cek apakah nyawa habis (Game Over)
+    if (state.lives <= 0) {
+        closeModal();
+        showEndScreen(false);
+        return;
+    }
+
+    const lvl = LEVELS_DATA[state.levelIndex];
+
+    // 2. Jika masih ada soal berikutnya di level yang sama
+    if (state.qIndex + 1 < lvl.questions.length) {
+        state.qIndex++;
+        openLevelChallenge();
+        return;
+    }
+
+    // 3. Evaluasi kelulusan level (terutama Level 4 minimal 4/5 & Level 5 harus 3/3)
+    if (state.levelCorrectCount >= lvl.requiredCorrect) {
+        // Level berhasil diselesaikan!
+        closeModal();
+        spawnConfetti(els.canvas.width / 2, els.canvas.height / 2, 60);
+
+        if (state.levelIndex + 1 < LEVELS_DATA.length) {
+            const nextLvlIdx = state.levelIndex + 1;
+            showToast(`Hebat! Gerbang terbuka menuju ${LEVELS_DATA[nextLvlIdx].name}!`);
+            loadLevel(nextLvlIdx);
+        } else {
+            // Menang menamatkan Level 5 Boss Battle!
+            showEndScreen(true);
+        }
+    } else {
+        // Belum memenuhi syarat minimal soal benar di level tersebut
+        closeModal();
+        showToast(`Kamu baru benar ${state.levelCorrectCount}/${lvl.questions.length} (Syarat minimal ${lvl.requiredCorrect}). Ayo coba lagi level ini!`);
+        loadLevel(state.levelIndex);
+    }
+}
+
+function closeModal() {
+    els.quizModal.classList.remove('open');
+    state.modalOpen = false;
+}
+
+/* ----------------------------------------------------------------------------
+   9. HALAMAN KEMENANGAN & GAME OVER
+   ---------------------------------------------------------------------------- */
+function showEndScreen(isVictory) {
+    const endIcon = document.getElementById('end-icon');
+    const endBadge = document.getElementById('end-badge');
+    const endTitle = document.getElementById('end-title');
+    const endMessage = document.getElementById('end-message');
+    const finalScore = document.getElementById('final-score');
+    const finalCoins = document.getElementById('final-coins');
+    const finalRank = document.getElementById('final-rank');
+
+    finalScore.textContent = state.score;
+    finalCoins.textContent = state.coins;
+
+    if (isVictory) {
+        sound.sfxVictory();
+        endIcon.textContent = "💎";
+        endBadge.textContent = "🏆 KEMENANGAN MUTLAK!";
+        endTitle.textContent = "KRISTAL KEBERUNTUNGAN BERHASIL DIREBUT!";
+        endMessage.textContent = "Luar biasa! Kamu telah menaklukkan Raja Probabilitas dan membuktikan penguasaanmu terhadap ruang sampel, peluang teoretis, peluang empiris, dan frekuensi harapan!";
+        finalRank.textContent = state.score >= 800 ? "Grandmaster Peluang" : "Ahli Probabilitas";
+        finalRank.style.color = "var(--emerald)";
+    } else {
+        sound.sfxWrong();
+        endIcon.textContent = "💔";
+        endBadge.textContent = "Petualangan Terhenti";
+        endTitle.textContent = "NYAWA HABIS! COBA LAGI YA!";
+        endMessage.textContent = "Jangan menyerah, Petualang! Pelajari kembali rumus P(A) = n(A) / n(S) dan ulangi perjalananmu untuk merebut Kristal Keberuntungan!";
+        finalRank.textContent = "Petualang Pemula";
+        finalRank.style.color = "var(--crimson)";
+    }
+
+    switchScreen('end');
+}
+
+/* ----------------------------------------------------------------------------
+   10. EVENT LISTENERS (KEYBOARD, SENTUH D-PAD, DAN TOMBOL NAVIGASI)
+   ---------------------------------------------------------------------------- */
+// Keyboard Arrow & WASD
+window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowup' || k === 'w') state.keys.up = true;
+    if (k === 'arrowdown' || k === 's') state.keys.down = true;
+    if (k === 'arrowleft' || k === 'a') state.keys.left = true;
+    if (k === 'arrowright' || k === 'd') state.keys.right = true;
+    if (k === 'enter' || k === ' ') {
+        if (state.screen === 'game' && !state.modalOpen) {
+            openLevelChallenge();
+        }
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowup' || k === 'w') state.keys.up = false;
+    if (k === 'arrowdown' || k === 's') state.keys.down = false;
+    if (k === 'arrowleft' || k === 'a') state.keys.left = false;
+    if (k === 'arrowright' || k === 'd') state.keys.right = false;
+});
+
+// Kontrol Sentuh D-Pad untuk Smartphone & Tablet
+document.querySelectorAll('.dpad-btn').forEach(btn => {
+    const dir = btn.dataset.dir;
+    const press = (e) => {
+        e.preventDefault();
+        state.keys[dir] = true;
+        btn.classList.add('pressed');
+    };
+    const release = (e) => {
+        e.preventDefault();
+        state.keys[dir] = false;
+        btn.classList.remove('pressed');
+    };
+    btn.addEventListener('touchstart', press, { passive: false });
+    btn.addEventListener('touchend', release);
+    btn.addEventListener('mousedown', press);
+    btn.addEventListener('mouseup', release);
+    btn.addEventListener('mouseleave', release);
+});
+
+// Klik langsung pada canvas untuk mendekatkan karakter ke target
+els.canvas.addEventListener('click', () => {
+    if (state.screen === 'game' && !state.modalOpen) {
+        openLevelChallenge();
+    }
+});
+
+// Tombol-tombol Utama
+document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+document.getElementById('btn-play-again').addEventListener('click', startNewGame);
+document.getElementById('btn-restart').addEventListener('click', () => {
+    startNewGame();
+    showToast("Permainan diulang dari Level 1!");
+});
+
+const exitToStart = () => {
+    closeModal();
+    sound.stopBgm();
+    switchScreen('start');
+};
+document.getElementById('btn-exit').addEventListener('click', exitToStart);
+document.getElementById('btn-end-exit').addEventListener('click', exitToStart);
+
+// Tombol Musik
+const handleMusicToggle = () => {
+    const active = sound.toggleMusic();
+    document.getElementById('btn-music').textContent = active ? '🎵 Musik' : '🔇 Bisu';
+    document.getElementById('btn-toggle-music-start').textContent = active ? '🎵 Musik: Nyala' : '🔇 Musik: Mati';
+    showToast(active ? "Musik latar dinyalakan" : "Musik latar dimatikan");
+};
+document.getElementById('btn-music').addEventListener('click', handleMusicToggle);
+document.getElementById('btn-toggle-music-start').addEventListener('click', handleMusicToggle);
+
+// Tombol Buka Tantangan & Petunjuk
+document.getElementById('btn-interact-now').addEventListener('click', openLevelChallenge);
+document.getElementById('btn-action-pad').addEventListener('click', openLevelChallenge);
+document.getElementById('btn-hint').addEventListener('click', () => {
+    els.hintBox.classList.toggle('visible');
+});
+els.btnNextStep.addEventListener('click', proceedAfterQuestion);
+</script>
+</body>
+</html>
